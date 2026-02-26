@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Student</title>
+</head>
+<body>
+    <h1>Create New Student</h1>
+
+    @if ($errors->any())
+        <div>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('students.store') }}" method="POST">
+        @csrf
+
+        <label>Nom:</label>
+        <input type="text" name="nom" value="{{ old('nom') }}" required>
+        @error('nom')
+            <span>{{ $message }}</span>
+        @enderror
+        <br><br>
+
+        <label>Prenom:</label>
+        <input type="text" name="prenom" value="{{ old('prenom') }}" required>
+        @error('prenom')
+            <span>{{ $message }}</span>
+        @enderror
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ old('email') }}" required>
+        @error('email')
+            <span>{{ $message }}</span>
+        @enderror
+        <br><br>
+
+        <label>Age:</label>
+        <input type="number" name="age" value="{{ old('age') }}" required>
+        @error('age')
+            <span>{{ $message }}</span>
+        @enderror
+        <br><br>
+
+        <select name="classe_id" id="">
+            @foreach($classes as $classe)
+            <option value="{{ $classe->id }}">
+                {{ $classe->nom }}
+            </option>
+            @endforeach
+        </select>
+        <br><br>
+
+        <button type="submit">Create</button>
+        <a href="{{ route('students.index') }}">Back</a>
+    </form>
+</body>
+</html>
