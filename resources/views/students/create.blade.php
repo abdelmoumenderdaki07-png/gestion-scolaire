@@ -1,9 +1,30 @@
 <!DOCTYPE html>
 <html>
-<head>
     <title>Create Student</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        main {
+            width: 100%;
+            max-width: 600px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input, select, button {
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+    </style>
 </head>
 <body>
+    <main>
     <h1>Create New Student</h1>
 
     @if ($errors->any())
@@ -58,14 +79,17 @@
         checkbox pour les matieres
         <br>
         @foreach($matieres as $matiere)
-            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}">
-            {{ $matiere->nom }} ({{ $matiere->coefficient }})
-            <br>
+            <div>
+                <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}">
+                <label>{{ $matiere->nom }} ({{ $matiere->coefficient }}) ({{ $matiere->students_count }} etudiant(s)) </label>
+                <input type="number" step="0.01" name="notes[{{ $matiere->id }}]" placeholder="Note (ex: 15.5)" min="0" max="20" style="display:inline-block; width:150px; margin-left:10px;">
+            </div>
         @endforeach     
         <br><br>
 
         <button type="submit">Create</button>
         <a href="{{ route('students.index') }}">Back</a>
     </form>
+    </main>
 </body>
 </html>

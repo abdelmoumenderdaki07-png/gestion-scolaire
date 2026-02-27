@@ -15,7 +15,29 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $query = Student::with('classe');
-        $classes = Classe::all();
+        $classes = Classe::withCount('students')->get();
+        if ($request->search){
+            $query->where('nom','like','%'.$request->search.'%');
+        }
+
+        if ($request->sort){
+            $query->orderBy($request->sort);
+        }
+
+        if ($request->class_id){
+            $query->where('classe_id', $request->class_id);
+        }
+        
+        // $etudiants=$query->paginate(5);
+        $etudiants=$query->get();
+        // $etudiants=$query->withTrashed()->get();
+        return view('students.index', compact('etudiants','classes'));
+    }
+
+    public function admis(Request $request)
+    {
+        $query = Student::with('classe')->admis();
+        $classes = Classe::withCount('students')->get();
         if ($request->search){
             $query->where('nom','like','%'.$request->search.'%');
         }
@@ -40,7 +62,7 @@ class StudentController extends Controller
     public function create()
     {
         $classes = Classe::all();
-        $matieres = Matiere::all();
+        $matieres = Matiere::withCount('students')->get();
         return view('students.create',compact('classes', 'matieres'));
     }
 
@@ -57,8 +79,15 @@ class StudentController extends Controller
             'matieres' => 'required|array|min:1',
             'matieres.*' => 'exists:matieres,id',
         ]);
-        $student = Student::create($request->except('matieres'));
-        $student->matieres()->attach($request->matieres);
+        $student = Student::create($request->except(['matieres', 'notes']));
+        
+        $syncData = [];
+        if ($request->has('matieres')) {
+            foreach ($request->matieres as $matiereId) {
+                $syncData[$matiereId] = ['note' => $request->notes[$matiereId] ?? null];
+            }
+        }
+        $student->matieres()->attach($syncData);
         return redirect()->route('students.index')->with('success','Student created successfully.'); 
     }
 
@@ -95,8 +124,15 @@ class StudentController extends Controller
             'matieres' => 'required|array|min:1',
             'matieres.*' => 'exists:matieres,id',
         ]);
-        $student->update($request->except('matieres'));
-        $student->matieres()->sync($request->matieres);
+        $student->update($request->except(['matieres', 'notes']));
+        
+        $syncData = [];
+        if ($request->has('matieres')) {
+            foreach ($request->matieres as $matiereId) {
+                $syncData[$matiereId] = ['note' => $request->notes[$matiereId] ?? null];
+            }
+        }
+        $student->matieres()->sync($syncData);
         return redirect()->route('students.index')->with('success','Student updated successfully');
     }
 

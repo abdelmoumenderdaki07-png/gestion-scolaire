@@ -19,10 +19,13 @@ class MatiereStudentSeeder extends Seeder
         $matieres = Matiere::all();
 
         foreach ($students as $student) {
-            // Attach 2 to 4 random matieres to each student
-            $student->matieres()->attach(
-                $matieres->random(rand(1,3))->pluck('id')->toArray()
-            );
+            // Attach 1 to 3 random matieres to each student with a random note
+            $randomMatieres = $matieres->random(rand(1, 3))->pluck('id');
+            $attachData = [];
+            foreach ($randomMatieres as $matiereId) {
+                $attachData[$matiereId] = ['note' => rand(5, 20) + (rand(0, 10) / 10)]; // e.g. 15.4
+            }
+            $student->matieres()->attach($attachData);
         }
     }
 }

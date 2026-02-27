@@ -1,7 +1,28 @@
 <!DOCTYPE html>
 <html>
-<head>
     <title>Students List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        main {
+            width: 100%;
+            max-width: 1000px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+    </style>
     <style>
         .pagination {
             font-size: 10px !important;
@@ -24,6 +45,7 @@
     </style>
 </head>
 <body>
+    <main>
     <h1>Students</h1>
     
     @if ($message = Session::get('success'))
@@ -62,6 +84,6 @@
 
 
 
-    {{-- {{ $etudiants->links() }} --}}
+    </main>
 </body>
 </html>

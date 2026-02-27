@@ -28,6 +28,21 @@ class Student extends Model
     }
 
     public function matieres(){
-        return $this->belongsToMany(Matiere::class, 'student_matiere');
+        return $this->belongsToMany(Matiere::class, 'student_matiere')->withPivot('note');
     }
+
+    public function moyenne(){
+        $somme = 0;
+        foreach ($this->matieres as $matiere) {
+            $somme += $matiere->pivot->note;
+        }
+        return $somme / count($this->matieres);
+    }
+
+    public function scopeAdmis($query) 
+    { 
+        return $query->whereHas('matieres', function($q){ 
+            $q->where('note','>=',10); 
+        }); 
+    }   
 }

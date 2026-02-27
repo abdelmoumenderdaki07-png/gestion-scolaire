@@ -1,29 +1,37 @@
 <!DOCTYPE html>
 <html>
-<head>
     <title>Students List</title>
     <style>
-        .pagination {
-            font-size: 10px !important;
-            gap: 2px !important;
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
         }
-        .pagination a, 
-        .pagination span, 
-        .pagination button,
-        .pagination .page-link, 
-        .pagination .page-item span {
-            padding: 2px 4px !important;
-            font-size: 10px !important;
-            line-height: 1 !important;
-            height: auto !important;
-            min-height: 20px !important;
+        main {
+            width: 100%;
+            max-width: 1000px;
         }
-        .pagination li {
-            margin: 0 !important;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        form, .actions {
+            margin-bottom: 20px;
+        }
+        form > * {
+            margin-right: 10px;
         }
     </style>
 </head>
 <body>
+    <main>
     <h1>Students</h1>
     
     @if ($message = Session::get('success'))
@@ -33,14 +41,17 @@
     @endif
 
     <a href="{{ route('students.create') }}">Add New Student</a>
+    " "
     <a href="{{ route('students.showDeleted') }}">Restore Deleted Students</a>
+    " "
+    <a href="{{route('students.admis')}}">Students Admis</a>
 
     <table border="1">
         <tr>
             <th><a href="{{ route('students.index', ['sort' => 'id']) }}">ID</a></th>
             
             <th><a href="{{ route('students.index', ['sort' => 'classe_id']) }}">Classe</a></th>
-            <th><a href="{{ route('students.index', ['sort' => 'matiere_id']) }}">Matière</a></th>
+            <th>Matière</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'nom']) }}">Nom</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'prenom']) }}">Prenom</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'email']) }}">Email</a></th>
@@ -53,8 +64,10 @@
             <td>{{ $student->classe->nom }}</td>
             <td>
                 @foreach ($student->matieres as $matiere)
-                    {{ $matiere->nom }} ({{ $matiere->coefficient }}) @if (!$loop->last), @endif
+                    {{ $matiere->nom }} ({{ $matiere->coefficient }}) : {{ $matiere->pivot->note }} 
+                    <br>
                 @endforeach
+                <br> Moyenne : {{ round($student->moyenne(),2) }}
             </td>
             <td>{{ $student->nom }}</td>
             <td>{{ $student->prenom }}</td>
@@ -80,15 +93,16 @@
         <select name="class_id" id="">
             <option value="">Tous les classes</option>
             @foreach ($classes as $classe)
-                <option value="{{ $classe->id }}" {{ request('class_id') == $classe->id ? 'selected' : '' }}>{{ $classe->nom }}</option>
+                <option value="{{ $classe->id }}" {{ request('class_id') == $classe->id ? 'selected' : '' }}>{{ $classe->nom }} ({{ $classe->students_count }} etudiant(s)) </option>
             @endforeach
-        </select>
+        </select>   
         <button type="submit">Search</button>
     </form>
 
 
 
 
-    {{-- {{ $etudiants->links() }} --}}
+    
+    </main>
 </body>
 </html>

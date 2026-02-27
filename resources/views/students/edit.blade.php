@@ -1,9 +1,30 @@
 <!DOCTYPE html>
 <html>
-<head>
     <title>Edit Student</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        main {
+            width: 100%;
+            max-width: 600px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input, select, button {
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+    </style>
 </head>
 <body>
+    <main>
     <h1>Edit Student</h1>
 
     @if ($errors->any())
@@ -58,14 +79,21 @@
         checkbox pour les matieres
         <br>
         @foreach($matieres as $matiere)
-            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}" {{ in_array($matiere->id, $student->matieres->pluck('id')->toArray()) ? 'checked' : '' }}>
-            {{ $matiere->nom }} ({{ $matiere->coefficient }})
-            <br>
+            @php
+                $hasMatiere = $student->matieres->contains($matiere->id);
+                $noteValue = $hasMatiere ? $student->matieres->find($matiere->id)->pivot->note : '';
+            @endphp
+            <div>
+                <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}" {{ $hasMatiere ? 'checked' : '' }}>
+                <label>{{ $matiere->nom }} ({{ $matiere->coefficient }})</label>
+                <input type="number" step="0.01" name="notes[{{ $matiere->id }}]" value="{{ $noteValue }}" placeholder="Note (ex: 15.5)" min="0" max="20" style="display:inline-block; width:150px; margin-left:10px;">
+            </div>
         @endforeach
         <br><br>
 
         <button type="submit">Update</button>
         <a href="{{ route('students.index') }}">Back</a>
     </form>
+    </main>
 </body>
 </html>
