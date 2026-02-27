@@ -20,6 +20,13 @@
             <td>{{ $student->classe->nom }}</td>
         </tr>
         <tr>
+            <td>matieres</td>
+            <td>
+                @foreach ($student->matieres as $matiere)
+                    {{ $matiere->nom }} ({{ $matiere->coefficient }}) @if (!$loop->last), @endif
+                @endforeach
+            </td>
+        <tr>
             <td>Nom</td>
             <td>{{ $student->nom }}</td>
         </tr>

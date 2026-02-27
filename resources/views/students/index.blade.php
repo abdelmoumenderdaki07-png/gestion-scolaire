@@ -40,6 +40,7 @@
             <th><a href="{{ route('students.index', ['sort' => 'id']) }}">ID</a></th>
             
             <th><a href="{{ route('students.index', ['sort' => 'classe_id']) }}">Classe</a></th>
+            <th><a href="{{ route('students.index', ['sort' => 'matiere_id']) }}">Matière</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'nom']) }}">Nom</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'prenom']) }}">Prenom</a></th>
             <th><a href="{{ route('students.index', ['sort' => 'email']) }}">Email</a></th>
@@ -50,6 +51,11 @@
         <tr>
             <td>{{ $student->id }}</td>
             <td>{{ $student->classe->nom }}</td>
+            <td>
+                @foreach ($student->matieres as $matiere)
+                    {{ $matiere->nom }} ({{ $matiere->coefficient }}) @if (!$loop->last), @endif
+                @endforeach
+            </td>
             <td>{{ $student->nom }}</td>
             <td>{{ $student->prenom }}</td>
             <td>{{ $student->email }}</td>

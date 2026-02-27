@@ -47,6 +47,22 @@
             <span>{{ $message }}</span>
         @enderror
         <br><br>
+        <select name="classe_id" id="">
+            @foreach($classes as $classe)
+            <option value="{{ $classe->id }}" {{ $student->classe_id == $classe->id ? 'selected' : '' }}>
+                {{ $classe->nom }}
+            </option>
+            @endforeach
+        </select>
+        <br><br>
+        checkbox pour les matieres
+        <br>
+        @foreach($matieres as $matiere)
+            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}" {{ in_array($matiere->id, $student->matieres->pluck('id')->toArray()) ? 'checked' : '' }}>
+            {{ $matiere->nom }} ({{ $matiere->coefficient }})
+            <br>
+        @endforeach
+        <br><br>
 
         <button type="submit">Update</button>
         <a href="{{ route('students.index') }}">Back</a>

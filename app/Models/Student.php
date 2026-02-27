@@ -26,4 +26,8 @@ class Student extends Model
     public function classe(){
         return $this->belongsTo(Classe::class, 'classe_id');
     }
+
+    public function matieres(){
+        return $this->belongsToMany(Matiere::class, 'student_matiere');
+    }
 }

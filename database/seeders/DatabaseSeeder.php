@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ClassSeeder::class,
             StudentSeeder::class, 
+            MatieresTableSeeder::class,
+            MatiereStudentSeeder::class,
         ]);
     }
 }

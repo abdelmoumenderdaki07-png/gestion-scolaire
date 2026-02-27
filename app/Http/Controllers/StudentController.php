@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use App\Models\Classe;
+use App\Models\Matiere;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
@@ -39,7 +40,8 @@ class StudentController extends Controller
     public function create()
     {
         $classes = Classe::all();
-        return view('students.create',compact('classes'));
+        $matieres = Matiere::all();
+        return view('students.create',compact('classes', 'matieres'));
     }
 
     /**
@@ -52,8 +54,11 @@ class StudentController extends Controller
             'prenom' => 'required',
             'email' => 'required|email|unique:students,email',
             'age' => 'required|integer',
+            'matieres' => 'required|array|min:1',
+            'matieres.*' => 'exists:matieres,id',
         ]);
-        Student::create($request->all());
+        $student = Student::create($request->except('matieres'));
+        $student->matieres()->attach($request->matieres);
         return redirect()->route('students.index')->with('success','Student created successfully.'); 
     }
 
@@ -62,6 +67,7 @@ class StudentController extends Controller
      */
     public function show(Student $student)
     {
+        $student->load('matieres');
         return view('students.show', compact('student'));
     }
 
@@ -70,7 +76,10 @@ class StudentController extends Controller
      */
     public function edit(Student $student)
     {
-        return view('students.edit', compact('student'));
+        $student->load('matieres');
+         $classes = Classe::all();
+         $matieres = Matiere::all();
+        return view('students.edit', compact('student', 'classes', 'matieres'));
     }
 
     /**
@@ -83,8 +92,11 @@ class StudentController extends Controller
             'prenom' => 'required',
             'email' => 'required|email|unique:students,email,'.$student->id,
             'age' => 'required|integer',
+            'matieres' => 'required|array|min:1',
+            'matieres.*' => 'exists:matieres,id',
         ]);
-        $student->update($request->all());
+        $student->update($request->except('matieres'));
+        $student->matieres()->sync($request->matieres);
         return redirect()->route('students.index')->with('success','Student updated successfully');
     }
 

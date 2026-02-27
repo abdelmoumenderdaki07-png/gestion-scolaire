@@ -55,6 +55,14 @@
             @endforeach
         </select>
         <br><br>
+        checkbox pour les matieres
+        <br>
+        @foreach($matieres as $matiere)
+            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}">
+            {{ $matiere->nom }} ({{ $matiere->coefficient }})
+            <br>
+        @endforeach     
+        <br><br>
 
         <button type="submit">Create</button>
         <a href="{{ route('students.index') }}">Back</a>
