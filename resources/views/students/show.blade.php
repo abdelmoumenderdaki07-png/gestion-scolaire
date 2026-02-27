@@ -39,6 +39,7 @@
 
                 <div style="margin-top: 1.5rem; display:flex; gap:10px;">
                     <a href="{{ route('students.edit', $student->id) }}" class="btn btn-primary">Edit</a>
+                    <a href="{{ route('students.releve', $student->id) }}" class="btn btn-secondary">📄 Relevé de notes</a>
                     <a href="{{ route('students.index') }}" class="btn btn-secondary">Back</a>
                 </div>
             </div>

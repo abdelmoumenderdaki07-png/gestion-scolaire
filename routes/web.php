@@ -27,6 +27,7 @@ Route::get('/', fn() => view('welcome'));
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/classement', [DashboardController::class, 'classement'])->name('classement');
+    Route::get('/etudiant/{id}/releve', [StudentController::class, 'releve'])->name('students.releve');
 });
 // Only admins
 Route::middleware(['auth', 'role:admin'])->group(function () {

@@ -29,6 +29,11 @@
                         {{ __('Classement') }}
                     </x-nav-link>
                     @endif
+                    @if(auth()->user()->isStudent())
+                    <x-nav-link :href="route('students.releve', auth()->user()->student_id)" :active="request()->routeIs('students.releve')">
+                        {{ __('Mon Relevé') }}
+                    </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -96,6 +101,11 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('classement')" :active="request()->routeIs('classement')">
                 {{ __('Classement') }}
+            </x-responsive-nav-link>
+            @endif
+            @if(auth()->user()->isStudent())
+            <x-responsive-nav-link :href="route('students.releve', auth()->user()->student_id)" :active="request()->routeIs('students.releve')">
+                {{ __('Mon Relevé') }}
             </x-responsive-nav-link>
             @endif
         </div>

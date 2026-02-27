@@ -170,4 +170,30 @@ class StudentController extends Controller
         $etudiant->restore();
         return redirect()->route('students.index')->with('success','Student restored successfully');
     }
+
+    public function releve($id)
+    {
+        $student = Student::withTrashed()->with(['classe', 'matieres'])->findOrFail($id);
+
+        // Weighted average
+        $totalCoef  = 0;
+        $totalPoints = 0;
+        foreach ($student->matieres as $m) {
+            if ($m->pivot->note !== null) {
+                $totalCoef   += $m->coefficient;
+                $totalPoints += $m->pivot->note * $m->coefficient;
+            }
+        }
+        $moyenne = $totalCoef > 0 ? round($totalPoints / $totalCoef, 2) : null;
+
+        // Mention
+        if ($moyenne === null)         $mention = 'Non évalué';
+        elseif ($moyenne >= 16)        $mention = 'Très Bien';
+        elseif ($moyenne >= 14)        $mention = 'Bien';
+        elseif ($moyenne >= 12)        $mention = 'Assez Bien';
+        elseif ($moyenne >= 10)        $mention = 'Passable';
+        else                           $mention = 'Ajourné';
+
+        return view('students.releve', compact('student', 'moyenne', 'mention'));
+    }
 }
