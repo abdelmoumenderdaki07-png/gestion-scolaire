@@ -38,6 +38,7 @@ class Student extends Model
         }
         return $somme / count($this->matieres);
     }
+    
 
     public function scopeAdmis($query) 
     { 
@@ -45,4 +46,21 @@ class Student extends Model
             $q->where('note','>=',10); 
         }); 
     }   
+
+    public function getMoyenneAttribute()
+    {
+        $matieres = $this->matieres->whereNotNull('pivot.note');
+
+        if ($matieres->count() === 0) {
+            return 0;
+        }
+
+        $somme = 0;
+
+        foreach ($matieres as $matiere) {
+            $somme += $matiere->pivot->note;
+        }
+
+        return $somme / $matieres->count();
+    }
 }
