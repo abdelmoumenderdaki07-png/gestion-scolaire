@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\MatiereController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -11,3 +13,5 @@ Route::get('/students/showDeleted', [StudentController::class, 'showDeleted'])->
 Route::get('/students/{id}/restore', [StudentController::class, 'restore'])->name('students.restore');
 Route::get('/students/admis', [StudentController::class, 'admis'])->name('students.admis');
 Route::resource('students',StudentController::class);
+Route::resource('teachers',TeacherController::class);
+Route::resource('matieres',MatiereController::class);

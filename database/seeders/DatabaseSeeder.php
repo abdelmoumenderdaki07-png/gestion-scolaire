@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             ClassSeeder::class,
             StudentSeeder::class, 
             MatieresTableSeeder::class,
+            TeacherSeeder::class,
             MatiereStudentSeeder::class,
         ]);
     }

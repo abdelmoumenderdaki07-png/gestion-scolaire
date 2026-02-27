@@ -14,4 +14,8 @@ class Matiere extends Model
     public function students(){
         return $this->belongsToMany(Student::class, 'student_matiere');
     }
+
+    public function teachers(){
+        return $this->belongsToMany(Teacher::class, 'matiere_teacher', 'matiere_id', 'teacher_id')->withTimestamps();
+    }
 }

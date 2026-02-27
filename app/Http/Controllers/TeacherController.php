@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Teacher;
 use Illuminate\Http\Request;
+use App\Models\Matiere;
 
 class TeacherController extends Controller
 {
@@ -12,7 +13,8 @@ class TeacherController extends Controller
      */
     public function index()
     {
-        //
+        $teachers = Teacher::all();
+        return view('teachers.index', compact('teachers'));
     }
 
     /**
@@ -20,7 +22,8 @@ class TeacherController extends Controller
      */
     public function create()
     {
-        //
+        $matieres = Matiere::all();
+        return view('teachers.create', compact('matieres'));
     }
 
     /**
@@ -28,7 +31,18 @@ class TeacherController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'nom' => 'required',
+            'email' => 'required|email|unique:teachers,email',
+            'specialite' => 'required',
+            'matieres' => 'nullable|array',
+            'matieres.*' => 'exists:matieres,id',
+        ]);
+        $teacher = Teacher::create($request->except('matieres'));
+        if ($request->has('matieres')) {
+            $teacher->matieres()->attach($request->matieres);
+        }
+        return redirect()->route('teachers.index')->with('success', 'Teacher created successfully');
     }
 
     /**
@@ -36,7 +50,8 @@ class TeacherController extends Controller
      */
     public function show(Teacher $teacher)
     {
-        //
+        $teacher->load('matieres');
+        return view('teachers.show', compact('teacher'));
     }
 
     /**
@@ -44,7 +59,8 @@ class TeacherController extends Controller
      */
     public function edit(Teacher $teacher)
     {
-        //
+        $matieres = Matiere::all();
+        return view('teachers.edit', compact('teacher', 'matieres'));
     }
 
     /**
@@ -52,7 +68,17 @@ class TeacherController extends Controller
      */
     public function update(Request $request, Teacher $teacher)
     {
-        //
+        $request->validate([
+            'nom' => 'required',
+            'email' => 'required|email|unique:teachers,email,'.$teacher->id,
+            'specialite' => 'required',
+            'matieres' => 'nullable|array',
+            'matieres.*' => 'exists:matieres,id',
+        ]);
+        $teacher->update($request->except('matieres'));
+        $teacher->matieres()->sync($request->input('matieres', []));
+        
+        return redirect()->route('teachers.index')->with('success', 'Teacher updated successfully');
     }
 
     /**
@@ -60,6 +86,7 @@ class TeacherController extends Controller
      */
     public function destroy(Teacher $teacher)
     {
-        //
+        $teacher->delete();
+        return redirect()->route('teachers.index')->with('success', 'Teacher deleted successfully');
     }
 }
