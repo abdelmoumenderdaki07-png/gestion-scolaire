@@ -12,7 +12,7 @@ class Matiere extends Model
     ];
 
     public function students(){
-        return $this->belongsToMany(Student::class, 'student_matiere');
+        return $this->belongsToMany(Student::class, 'student_matiere')->withPivot('note');
     }
 
     public function teachers(){

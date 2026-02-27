@@ -1,77 +1,73 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Teachers List</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        main {
-            width: 100%;
-            max-width: 1000px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-    </style>
-</head>
-<body>
-    <main>
-    <h1>Teachers</h1>
-    
-    @if ($message = Session::get('success'))
-        <div>
-            {{ $message }}
-        </div>
-    @endif
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Teachers') }}
+        </h2>
+    </x-slot>
 
-    <a href="{{ route('teachers.create') }}">Add New Teacher</a>
-    &nbsp;&nbsp;
-    <a href="{{ route('students.index') }}">Go to Students List</a>
-    <br><br>
-    
-    <table border="1">
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Email</th>
-            <th>Spécialité</th>
-            <th>Matières</th>
-            <th>Action</th>
-        </tr>
-        @foreach ($teachers as $teacher)
-        <tr>
-            <td>{{ $teacher->id }}</td>
-            <td>{{ $teacher->nom }}</td>
-            <td>{{ $teacher->email }}</td>
-            <td>{{ $teacher->specialite }}</td>
-            <td>
-                @foreach ($teacher->matieres as $matiere)
-                    {{ $matiere->nom }}@if (!$loop->last), @endif
-                @endforeach
-            </td>
-            <td>
-                <a href="{{ route('teachers.show', $teacher->id) }}">Show</a>
-                <a href="{{ route('teachers.edit', $teacher->id) }}">Edit</a>
-                <form action="{{ route('teachers.destroy', $teacher->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit">Delete</button>
-                </form>
-            </td>
-        </tr>
-        @endforeach
-    </table>
-    </main>
-</body>
-</html>
+    <style>
+        .content-wrap { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+        .action-bar { margin-bottom: 1.2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .btn { padding: 6px 14px; border-radius: 5px; text-decoration: none; font-size: 0.9em; border: none; cursor: pointer; }
+        .btn-primary { background: #4f7dde; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-sm { padding: 3px 9px; font-size: 0.82em; }
+        .success-msg { background: #d4edda; color: #155724; padding: 10px 16px; border-radius: 5px; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        th { background: #f3f4f6; padding: 10px 12px; text-align: left; font-size: 0.85em; color: #555; }
+        td { padding: 10px 12px; border-top: 1px solid #f0f0f0; font-size: 0.9em; }
+        tr:hover td { background: #fafafa; }
+    </style>
+
+    <div class="py-8">
+        <div class="content-wrap">
+
+            @if ($message = Session::get('success'))
+                <div class="success-msg">{{ $message }}</div>
+            @endif
+
+            <div class="action-bar">
+                <a href="{{ route('teachers.create') }}" class="btn btn-primary">+ Add New Teacher</a>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Spécialité</th>
+                        <th>Matières</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($teachers as $teacher)
+                    <tr>
+                        <td>{{ $teacher->id }}</td>
+                        <td>{{ $teacher->nom }}</td>
+                        <td>{{ $teacher->email }}</td>
+                        <td>{{ $teacher->specialite }}</td>
+                        <td>
+                            @foreach ($teacher->matieres as $matiere)
+                                {{ $matiere->nom }}@if (!$loop->last), @endif
+                            @endforeach
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <a href="{{ route('teachers.show', $teacher->id) }}" class="btn btn-secondary btn-sm">Show</a>
+                            <a href="{{ route('teachers.edit', $teacher->id) }}" class="btn btn-primary btn-sm">Edit</a>
+                            <form action="{{ route('teachers.destroy', $teacher->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this teacher?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</x-app-layout>

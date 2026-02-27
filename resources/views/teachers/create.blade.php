@@ -1,71 +1,70 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create Teacher</title>
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Create Teacher') }}
+        </h2>
+    </x-slot>
+
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        main {
-            width: 100%;
-            max-width: 600px;
-        }
-        form {
-            display: flex;
-            flex-direction: column;
-        }
-        input, select, button {
-            margin-bottom: 10px;
-            padding: 8px;
-        }
+        .content-wrap { padding: 2rem; max-width: 680px; margin: 0 auto; }
+        .form-card { background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.9em; color: #555; margin-bottom: 4px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.9em; box-sizing: border-box; }
+        .error-box { background: #f8d7da; color: #721c24; padding: 10px 16px; border-radius: 5px; margin-bottom: 1rem; }
+        .error-box ul { margin: 0; padding-left: 18px; }
+        .btn { padding: 8px 18px; border-radius: 5px; text-decoration: none; font-size: 0.9em; border: none; cursor: pointer; }
+        .btn-primary { background: #4f7dde; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .section-label { font-weight: 600; font-size: 0.9em; color: #555; margin-bottom: 8px; display: block; }
+        .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; }
     </style>
-</head>
-<body>
-    <main>
-    <h1>Create New Teacher</h1>
 
-    @if ($errors->any())
-        <div>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="py-8">
+        <div class="content-wrap">
+            <div class="form-card">
 
-    <form action="{{ route('teachers.store') }}" method="POST">
-        @csrf
+                @if ($errors->any())
+                    <div class="error-box">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-        <label>Nom:</label>
-        <input type="text" name="nom" value="{{ old('nom') }}" required>
-        <br>
+                <form action="{{ route('teachers.store') }}" method="POST">
+                    @csrf
 
-        <label>Email:</label>
-        <input type="email" name="email" value="{{ old('email') }}" required>
-        <br>
+                    <div class="form-group">
+                        <label>Nom :</label>
+                        <input type="text" name="nom" value="{{ old('nom') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email :</label>
+                        <input type="email" name="email" value="{{ old('email') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Spécialité :</label>
+                        <input type="text" name="specialite" value="{{ old('specialite') }}" required>
+                    </div>
 
-        <label>Spécialité:</label>
-        <input type="text" name="specialite" value="{{ old('specialite') }}" required>
-        <br>
+                    <span class="section-label">Matières assignées :</span>
+                    @foreach($matieres as $matiere)
+                        <div class="check-row">
+                            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}">
+                            <label>{{ $matiere->nom }} (coef. {{ $matiere->coefficient }})</label>
+                        </div>
+                    @endforeach
 
-        <label>Matières assignées:</label>
-        <br>
-        @foreach($matieres as $matiere)
-            <div>
-                <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}">
-                <label>{{ $matiere->nom }} ({{ $matiere->coefficient }})</label>
+                    <div style="margin-top: 1.5rem; display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary">Create</button>
+                        <a href="{{ route('teachers.index') }}" class="btn btn-secondary">Back</a>
+                    </div>
+                </form>
+
             </div>
-        @endforeach     
-        <br>
-
-        <button type="submit">Create</button>
-        <a href="{{ route('teachers.index') }}">Back</a>
-    </form>
-    </main>
-</body>
-</html>
+        </div>
+    </div>
+</x-app-layout>

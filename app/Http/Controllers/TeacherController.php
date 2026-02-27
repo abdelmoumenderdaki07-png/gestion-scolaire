@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Teacher;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Matiere;
+use Illuminate\Support\Facades\Hash;
 
 class TeacherController extends Controller
 {
@@ -42,7 +44,17 @@ class TeacherController extends Controller
         if ($request->has('matieres')) {
             $teacher->matieres()->attach($request->matieres);
         }
-        return redirect()->route('teachers.index')->with('success', 'Teacher created successfully');
+
+        // Auto-create a User account for the new teacher
+        User::create([
+            'name'       => $teacher->nom,
+            'email'      => $teacher->email,
+            'password'   => Hash::make($teacher->email),
+            'role'       => 'teacher',
+            'teacher_id' => $teacher->id,
+        ]);
+
+        return redirect()->route('teachers.index')->with('success', 'Teacher created successfully. Login: ' . $teacher->email . ' / password');
     }
 
     /**
@@ -86,6 +98,9 @@ class TeacherController extends Controller
      */
     public function destroy(Teacher $teacher)
     {
+        // Also delete the linked user account
+        User::where('teacher_id', $teacher->id)->delete();
+
         $teacher->delete();
         return redirect()->route('teachers.index')->with('success', 'Teacher deleted successfully');
     }

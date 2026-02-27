@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Models\Classe;
 use App\Models\Matiere;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class StudentController extends Controller
 {
@@ -72,10 +74,10 @@ class StudentController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nom'  => 'required',
-            'prenom' => 'required',
-            'email' => 'required|email|unique:students,email',
-            'age' => 'required|integer',
+            'nom'      => 'required',
+            'prenom'   => 'required',
+            'email'    => 'required|email|unique:students,email|unique:users,email',
+            'age'      => 'required|integer',
             'matieres' => 'required|array|min:1',
             'matieres.*' => 'exists:matieres,id',
         ]);
@@ -88,7 +90,17 @@ class StudentController extends Controller
             }
         }
         $student->matieres()->attach($syncData);
-        return redirect()->route('students.index')->with('success','Student created successfully.'); 
+
+        // Auto-create a User account for the new student
+        User::create([
+            'name'       => $student->nom . ' ' . $student->prenom,
+            'email'      => $student->email,
+            'password'   => Hash::make($student->email),
+            'role'       => 'student',
+            'student_id' => $student->id,
+        ]);
+
+        return redirect()->route('students.index')->with('success', 'Student created successfully. Login: ' . $student->email . ' / password');
     }
 
     /**
@@ -141,11 +153,11 @@ class StudentController extends Controller
      */
     public function destroy(Student $student)
     {
-        // Student::destroy($student->id);
-        
-        $etudiant = Student::findOrFail($student->id);
-        $etudiant->delete();
-        return redirect()->route('students.index')->with('success','Student deleted successfully');
+        // Also soft-delete the linked user account
+        User::where('student_id', $student->id)->delete();
+
+        $student->delete();
+        return redirect()->route('students.index')->with('success', 'Student deleted successfully');
     }
 
     public function showDeleted(){
