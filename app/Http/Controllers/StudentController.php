@@ -31,7 +31,7 @@ class StudentController extends Controller
         }
         
         // $etudiants=$query->paginate(5);
-        $etudiants=$query->get();
+        $etudiants=$query->paginate(6)->withQueryString();
         // $etudiants=$query->withTrashed()->get();
         return view('students.index', compact('etudiants','classes'));
     }
@@ -51,10 +51,7 @@ class StudentController extends Controller
         if ($request->class_id){
             $query->where('classe_id', $request->class_id);
         }
-        
-        // $etudiants=$query->paginate(5);
-        $etudiants=$query->get();
-        // $etudiants=$query->withTrashed()->get();
+        $etudiants = $query->paginate(10)->withQueryString();
         return view('students.index', compact('etudiants','classes'));
     }
 

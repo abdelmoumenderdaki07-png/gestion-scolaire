@@ -96,6 +96,39 @@
                 </form>
             </div>
 
+            {{-- Pagination --}}
+            @if($etudiants->hasPages())
+                <div style="margin-top:1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="font-size:0.85em; color:#888;">
+                        Affichage {{ $etudiants->firstItem() }}–{{ $etudiants->lastItem() }} sur {{ $etudiants->total() }} étudiant(s)
+                    </span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        {{-- Previous --}}
+                        @if($etudiants->onFirstPage())
+                            <span style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#aaa; font-size:0.87em;">← Précédent</span>
+                        @else
+                            <a href="{{ $etudiants->previousPageUrl() }}" style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; text-decoration:none;">← Précédent</a>
+                        @endif
+
+                        {{-- Page numbers --}}
+                        @foreach($etudiants->getUrlRange(1, $etudiants->lastPage()) as $page => $url)
+                            @if($page == $etudiants->currentPage())
+                                <span style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; font-weight:700;">{{ $page }}</span>
+                            @else
+                                <a href="{{ $url }}" style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#555; font-size:0.87em; text-decoration:none;">{{ $page }}</a>
+                            @endif
+                        @endforeach
+
+                        {{-- Next --}}
+                        @if($etudiants->hasMorePages())
+                            <a href="{{ $etudiants->nextPageUrl() }}" style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; text-decoration:none;">Suivant →</a>
+                        @else
+                            <span style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#aaa; font-size:0.87em;">Suivant →</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
         </div>
     </div>
 </x-app-layout>

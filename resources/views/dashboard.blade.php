@@ -85,7 +85,7 @@
                 @if($matieres->isEmpty())
                     <p style="color:#888;">Aucune matière assignée pour l'instant.</p>
                 @else
-                    {{-- Summary cards at the top --}}
+                    {{-- Summary stat cards (normal grid — always visible) --}}
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:16px; margin-bottom:2rem;">
                         <div class="card">
                             <div class="label">Matières enseignées</div>
@@ -103,90 +103,144 @@
                         </div>
                     </div>
 
-                    {{-- One section per matière --}}
-                    @foreach($matieres as $matiere)
-                        @php
-                            $noted    = $matiere->students->filter(fn($s) => $s->pivot->note !== null);
-                            $avgNote  = $noted->count() ? round($noted->avg(fn($s) => $s->pivot->note), 2) : null;
-                            $admis    = $noted->filter(fn($s) => $s->pivot->note >= 10)->count();
-                            $ajourne  = $noted->count() - $admis;
-                        @endphp
-                        <div style="background:white; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,0.09); margin-bottom:2rem; overflow:hidden;">
+                    {{-- Per-matière CAROUSEL --}}
+                    <div style="position:relative;">
 
-                            {{-- Matière header --}}
-                            <div style="background:#4f7dde; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                                <div>
-                                    <span style="color:white; font-size:1.05em; font-weight:700;">{{ $matiere->nom }}</span>
-                                    <span style="background:rgba(255,255,255,0.2); color:white; font-size:0.8em; padding:2px 9px; border-radius:20px; margin-left:10px;">Coef. {{ $matiere->coefficient }}</span>
-                                </div>
-                                <div style="display:flex; gap:16px; font-size:0.85em; color:rgba(255,255,255,0.9);">
-                                    <span>👥 {{ $matiere->students->count() }} étudiants</span>
-                                    @if($avgNote !== null)
-                                        <span>📊 Moyenne : <strong>{{ $avgNote }}/20</strong></span>
+                        {{-- Prev / Next buttons --}}
+                        <button onclick="carouselMove(-1)" style="position:absolute; left:-18px; top:50%; transform:translateY(-50%); z-index:10; background:white; border:1px solid #ddd; border-radius:50%; width:36px; height:36px; font-size:1.1em; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.12);">‹</button>
+                        <button onclick="carouselMove(1)"  style="position:absolute; right:-18px; top:50%; transform:translateY(-50%); z-index:10; background:white; border:1px solid #ddd; border-radius:50%; width:36px; height:36px; font-size:1.1em; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.12);">›</button>
+
+                        {{-- Slide track --}}
+                        <div id="carousel-track" style="
+                            display: flex;
+                            overflow: hidden;
+                            scroll-behavior: smooth;
+                            border-radius: 10px;
+                        ">
+                            @foreach($matieres as $matiere)
+                                @php
+                                    $noted   = $matiere->students->filter(fn($s) => $s->pivot->note !== null);
+                                    $avgNote = $noted->count() ? round($noted->avg(fn($s) => $s->pivot->note), 2) : null;
+                                    $admis   = $noted->filter(fn($s) => $s->pivot->note >= 10)->count();
+                                    $ajourne = $noted->count() - $admis;
+                                @endphp
+                                <div class="carousel-slide" style="min-width:100%; flex-shrink:0; background:white; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,0.09); overflow:hidden;">
+
+                                    {{-- Matière header --}}
+                                    <div style="background:#4f7dde; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                        <div>
+                                            <span style="color:white; font-size:1.05em; font-weight:700;">{{ $matiere->nom }}</span>
+                                            <span style="background:rgba(255,255,255,0.2); color:white; font-size:0.8em; padding:2px 9px; border-radius:20px; margin-left:10px;">Coef. {{ $matiere->coefficient }}</span>
+                                        </div>
+                                        <div style="display:flex; gap:16px; font-size:0.85em; color:rgba(255,255,255,0.9);">
+                                            <span>👥 {{ $matiere->students->count() }} étudiants</span>
+                                            @if($avgNote !== null)
+                                                <span>📊 Moyenne : <strong>{{ $avgNote }}/20</strong></span>
+                                            @endif
+                                            <span style="color:#90ee90;">✓ {{ $admis }} admis</span>
+                                            <span style="color:#ffb3b3;">✗ {{ $ajourne }} ajournés</span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Students table --}}
+                                    @if($matiere->students->isEmpty())
+                                        <p style="padding:16px 20px; color:#aaa; font-size:0.9em;">Aucun étudiant inscrit.</p>
+                                    @else
+                                        <table style="margin:0; border-radius:0; box-shadow:none;">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Étudiant</th>
+                                                    <th>Classe</th>
+                                                    <th style="width:120px;">Note /20</th>
+                                                    <th style="width:160px;">Progression</th>
+                                                    <th>Statut</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($matiere->students->sortByDesc(fn($s) => $s->pivot->note ?? -1) as $i => $s)
+                                                    @php
+                                                        $note   = $s->pivot->note;
+                                                        $pct    = $note !== null ? min(100, ($note / 20) * 100) : 0;
+                                                        $color  = $note === null ? '#ccc' : ($note >= 16 ? '#2ecc71' : ($note >= 10 ? '#4f7dde' : '#e74c3c'));
+                                                        $status = $note === null ? '' : ($note >= 10 ? 'Admis' : 'Ajourné');
+                                                    @endphp
+                                                    <tr>
+                                                        <td style="color:#aaa; font-size:0.8em;">{{ $i + 1 }}</td>
+                                                        <td><strong>{{ $s->nom }}</strong> {{ $s->prenom }}</td>
+                                                        <td style="color:#888; font-size:0.85em;">{{ $s->classe->nom ?? '—' }}</td>
+                                                        <td>
+                                                            @if($note !== null)
+                                                                <strong style="color:{{ $color }}; font-size:1.05em;">{{ $note }}</strong>
+                                                            @else
+                                                                <em style="color:#bbb;">—</em>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if($note !== null)
+                                                                <div style="background:#eee; border-radius:20px; height:8px; overflow:hidden;">
+                                                                    <div style="background:{{ $color }}; width:{{ $pct }}%; height:100%; border-radius:20px;"></div>
+                                                                </div>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if($status === 'Admis')
+                                                                <span style="background:#d4edda; color:#155724; padding:2px 9px; border-radius:20px; font-size:0.8em; font-weight:600;">Admis ✓</span>
+                                                            @elseif($status === 'Ajourné')
+                                                                <span style="background:#f8d7da; color:#721c24; padding:2px 9px; border-radius:20px; font-size:0.8em; font-weight:600;">Ajourné ✗</span>
+                                                            @else
+                                                                <span style="color:#bbb; font-size:0.82em;">pas encore noté</span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
                                     @endif
-                                    <span style="color:#90ee90;">✓ {{ $admis }} admis</span>
-                                    <span style="color:#ffb3b3;">✗ {{ $ajourne }} ajournés</span>
                                 </div>
-                            </div>
-
-                            {{-- Students table --}}
-                            @if($matiere->students->isEmpty())
-                                <p style="padding:16px 20px; color:#aaa; font-size:0.9em;">Aucun étudiant inscrit.</p>
-                            @else
-                                <table style="margin:0; border-radius:0; box-shadow:none;">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Étudiant</th>
-                                            <th>Classe</th>
-                                            <th style="width:120px;">Note /20</th>
-                                            <th style="width:160px;">Progression</th>
-                                            <th>Statut</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($matiere->students->sortByDesc(fn($s) => $s->pivot->note ?? -1) as $i => $s)
-                                            @php
-                                                $note   = $s->pivot->note;
-                                                $pct    = $note !== null ? min(100, ($note / 20) * 100) : 0;
-                                                $color  = $note === null ? '#ccc' : ($note >= 16 ? '#2ecc71' : ($note >= 10 ? '#4f7dde' : '#e74c3c'));
-                                                $status = $note === null ? '' : ($note >= 10 ? 'Admis' : 'Ajourné');
-                                            @endphp
-                                            <tr>
-                                                <td style="color:#aaa; font-size:0.8em;">{{ $i + 1 }}</td>
-                                                <td><strong>{{ $s->nom }}</strong> {{ $s->prenom }}</td>
-                                                <td style="color:#888; font-size:0.85em;">{{ $s->classe->nom ?? '—' }}</td>
-                                                <td>
-                                                    @if($note !== null)
-                                                        <strong style="color:{{ $color }}; font-size:1.05em;">{{ $note }}</strong>
-                                                    @else
-                                                        <em style="color:#bbb;">—</em>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if($note !== null)
-                                                        <div style="background:#eee; border-radius:20px; height:8px; overflow:hidden;">
-                                                            <div style="background:{{ $color }}; width:{{ $pct }}%; height:100%; border-radius:20px;"></div>
-                                                        </div>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if($status === 'Admis')
-                                                        <span style="background:#d4edda; color:#155724; padding:2px 9px; border-radius:20px; font-size:0.8em; font-weight:600;">Admis ✓</span>
-                                                    @elseif($status === 'Ajourné')
-                                                        <span style="background:#f8d7da; color:#721c24; padding:2px 9px; border-radius:20px; font-size:0.8em; font-weight:600;">Ajourné ✗</span>
-                                                    @else
-                                                        <span style="color:#bbb; font-size:0.82em;">pas encore noté</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            @endif
+                            @endforeach
                         </div>
-                    @endforeach
+
+                        {{-- Dot indicators --}}
+                        <div id="carousel-dots" style="display:flex; justify-content:center; gap:8px; margin-top:14px;">
+                            @foreach($matieres as $i => $m)
+                                <button onclick="carouselGoto({{ $i }})" class="dot" data-index="{{ $i }}"
+                                    style="width:10px; height:10px; border-radius:50%; border:none; cursor:pointer; background:{{ $i===0 ? '#4f7dde' : '#ddd' }};"></button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <script>
+                        let current = 0;
+                        const track  = document.getElementById('carousel-track');
+                        const dots   = document.querySelectorAll('.dot');
+                        const total  = dots.length;
+
+                        function carouselGoto(index) {
+                            current = Math.max(0, Math.min(index, total - 1));
+                            track.scrollTo({ left: current * track.offsetWidth, behavior: 'smooth' });
+                            dots.forEach((d, i) => d.style.background = i === current ? '#4f7dde' : '#ddd');
+                        }
+                        function carouselMove(dir) { carouselGoto(current + dir); }
+
+                        // Touch / drag support
+                        let startX = 0, dragging = false;
+                        track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dragging = true; });
+                        track.addEventListener('touchend',   e => {
+                            if (!dragging) return; dragging = false;
+                            const diff = startX - e.changedTouches[0].clientX;
+                            if (Math.abs(diff) > 50) carouselMove(diff > 0 ? 1 : -1);
+                        });
+                        track.addEventListener('mousedown',  e => { startX = e.clientX; dragging = true; track.style.cursor='grabbing'; });
+                        track.addEventListener('mouseup',    e => {
+                            if (!dragging) return; dragging = false; track.style.cursor='default';
+                            const diff = startX - e.clientX;
+                            if (Math.abs(diff) > 50) carouselMove(diff > 0 ? 1 : -1);
+                        });
+                        track.addEventListener('mouseleave', () => { dragging = false; track.style.cursor='default'; });
+                    </script>
                 @endif
+
 
 
             {{-- ===================== STUDENT VIEW ===================== --}}

@@ -57,7 +57,6 @@
             <a href="{{ route('dashboard') }}" class="btn btn-primary">Accéder au Dashboard</a>
         @else
             <a href="{{ route('login') }}" class="btn btn-primary">Se connecter</a>
-            <a href="{{ route('register') }}" class="btn btn-secondary">S'inscrire</a>
         @endauth
     </div>
 </body>
