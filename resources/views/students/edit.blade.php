@@ -1,91 +1,59 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Edit Student') }}
-        </h2>
-    </x-slot>
+    <x-slot name="header">Modifier l'étudiant</x-slot>
 
     <style>
-        .content-wrap { padding: 2rem; max-width: 680px; margin: 0 auto; }
-        .form-card { background: white; border-radius: 8px; padding: 2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; font-size: 0.9em; color: #555; margin-bottom: 4px; font-weight: 600; }
-        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.9em; box-sizing: border-box; }
-        .error-box { background: #f8d7da; color: #721c24; padding: 10px 16px; border-radius: 5px; margin-bottom: 1rem; }
-        .error-box ul { margin: 0; padding-left: 18px; }
-        .btn { padding: 8px 18px; border-radius: 5px; text-decoration: none; font-size: 0.9em; border: none; cursor: pointer; }
-        .btn-primary { background: #4f7dde; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .matiere-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .matiere-row input[type=number] { width: 140px; }
-        .section-label { font-weight: 600; font-size: 0.9em; color: #555; margin-bottom: 8px; display: block; }
+        .form-box { background: white; border: 1px solid #ddd; padding: 20px; max-width: 580px; border-radius: 4px; }
+        label { display: block; font-size: 0.85em; margin: 10px 0 3px; font-weight: bold; }
+        input, select { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 0.88em; box-sizing: border-box; }
+        input[type=checkbox] { width: 16px; height: 16px; padding: 0; cursor: pointer; flex-shrink: 0; }
+        .err-box { background: #ffebee; border: 1px solid #ef9a9a; padding: 8px 12px; border-radius: 3px; margin-bottom: 12px; font-size: 0.85em; }
+        .err-box ul { margin: 0; padding-left: 16px; }
+        .section { font-weight: bold; font-size: 0.85em; margin: 16px 0 6px; border-top: 1px solid #eee; padding-top: 10px; }
+        .subject-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f5f5f5; font-size: 0.87em; }
+        .subject-row input[type=number] { width: 100px; }
+        .btns { margin-top: 16px; display: flex; gap: 8px; }
+        .btn { padding: 6px 14px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.88em; text-decoration: none; }
+        .btn-green { background: #2c6e49; color: white; }
+        .btn-gray { background: #666; color: white; }
+        .btn:hover { opacity: 0.85; }
     </style>
 
-    <div class="py-8">
-        <div class="content-wrap">
-            <div class="form-card">
+    <div class="form-box">
+        @if($errors->any())
+            <div class="err-box"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+        @endif
 
-                @if ($errors->any())
-                    <div class="error-box">
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+        <form action="{{ route('students.update', $student->id) }}" method="POST">
+            @csrf @method('PUT')
+            <label>Nom</label>
+            <input type="text" name="nom" value="{{ old('nom', $student->nom) }}" required>
+            <label>Prénom</label>
+            <input type="text" name="prenom" value="{{ old('prenom', $student->prenom) }}" required>
+            <label>Email</label>
+            <input type="email" name="email" value="{{ old('email', $student->email) }}" required>
+            <label>Âge</label>
+            <input type="number" name="age" value="{{ old('age', $student->age) }}" required>
+            <label>Classe</label>
+            <select name="classe_id">
+                @foreach($classes as $c)
+                    <option value="{{ $c->id }}" {{ $student->classe_id == $c->id ? 'selected' : '' }}>{{ $c->nom }}</option>
+                @endforeach
+            </select>
 
-                <form action="{{ route('students.update', $student->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
+            <div class="section">Matières & Notes</div>
+            @foreach($matieres as $m)
+                @php $has = $student->matieres->contains($m->id); $note = $has ? $student->matieres->find($m->id)->pivot->note : ''; @endphp
+                <div class="subject-row">
+                    <input type="checkbox" name="matieres[]" value="{{ $m->id }}" {{ $has ? 'checked' : '' }}>
+                    <span>{{ $m->nom }} (coef. {{ $m->coefficient }})</span>
+                    <input type="number" step="0.01" name="notes[{{ $m->id }}]" value="{{ $note }}" placeholder="Note /20" min="0" max="20">
+                </div>
+            @endforeach
 
-                    <div class="form-group">
-                        <label>Nom :</label>
-                        <input type="text" name="nom" value="{{ old('nom', $student->nom) }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Prénom :</label>
-                        <input type="text" name="prenom" value="{{ old('prenom', $student->prenom) }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Email :</label>
-                        <input type="email" name="email" value="{{ old('email', $student->email) }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Age :</label>
-                        <input type="number" name="age" value="{{ old('age', $student->age) }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Classe :</label>
-                        <select name="classe_id">
-                            @foreach($classes as $classe)
-                                <option value="{{ $classe->id }}" {{ $student->classe_id == $classe->id ? 'selected' : '' }}>
-                                    {{ $classe->nom }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <span class="section-label">Matières &amp; Notes :</span>
-                    @foreach($matieres as $matiere)
-                        @php
-                            $hasMatiere = $student->matieres->contains($matiere->id);
-                            $noteValue = $hasMatiere ? $student->matieres->find($matiere->id)->pivot->note : '';
-                        @endphp
-                        <div class="matiere-row">
-                            <input type="checkbox" name="matieres[]" value="{{ $matiere->id }}" {{ $hasMatiere ? 'checked' : '' }}>
-                            <label>{{ $matiere->nom }} (coef. {{ $matiere->coefficient }})</label>
-                            <input type="number" step="0.01" name="notes[{{ $matiere->id }}]" value="{{ $noteValue }}" placeholder="Note /20" min="0" max="20">
-                        </div>
-                    @endforeach
-
-                    <div style="margin-top: 1.5rem; display:flex; gap:10px;">
-                        <button type="submit" class="btn btn-primary">Update</button>
-                        <a href="{{ route('students.index') }}" class="btn btn-secondary">Back</a>
-                    </div>
-                </form>
-
+            <div class="btns">
+                <button type="submit" class="btn btn-green">Mettre à jour</button>
+                <a href="{{ route('students.index') }}" class="btn btn-gray">Retour</a>
             </div>
-        </div>
+        </form>
     </div>
 </x-app-layout>

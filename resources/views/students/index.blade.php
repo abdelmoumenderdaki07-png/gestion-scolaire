@@ -1,134 +1,199 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Students') }}
-        </h2>
-    </x-slot>
+    <x-slot name="header">Liste des étudiants</x-slot>
 
-    <style>
-        .content-wrap { padding: 2rem; max-width: 1100px; margin: 0 auto; }
-        .action-bar { margin-bottom: 1.2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
-        .btn { padding: 6px 14px; border-radius: 5px; text-decoration: none; font-size: 0.9em; border: none; cursor: pointer; }
-        .btn-primary { background: #4f7dde; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .btn-danger { background: #dc3545; color: white; }
-        .btn-sm { padding: 3px 9px; font-size: 0.82em; }
-        .success-msg { background: #d4edda; color: #155724; padding: 10px 16px; border-radius: 5px; margin-bottom: 1rem; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-        th { background: #f3f4f6; padding: 10px 12px; text-align: left; font-size: 0.85em; color: #555; }
-        td { padding: 10px 12px; border-top: 1px solid #f0f0f0; font-size: 0.9em; vertical-align: top; }
-        tr:hover td { background: #fafafa; }
-        .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1.2rem; }
-        .search-bar input, .search-bar select { padding: 6px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.9em; }
-        .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.78em; font-weight: bold; color: white; }
-        .badge-gold { background: goldenrod; }
-        .badge-green { background: #28a745; }
-        .badge-red { background: #dc3545; }
-    </style>
+<style>
+    body {
+        background: #f4f6fb;
+        font-family: 'Segoe UI', sans-serif;
+    }
 
-    <div class="py-8">
-        <div class="content-wrap">
+    .bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
 
-            @if ($message = Session::get('success'))
-                <div class="success-msg">{{ $message }}</div>
-            @endif
+    .btn {
+        padding: 6px 14px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85em;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
 
-            <div class="action-bar">
-                <a href="{{ route('students.create') }}" class="btn btn-primary">+ Add New Student</a>
-                <a href="{{ route('students.showDeleted') }}" class="btn btn-secondary">Restore Deleted</a>
-                <a href="{{ route('students.admis') }}" class="btn btn-secondary">Students Admis</a>
-            </div>
+    .btn:hover {
+        background: #1e40af;
+        transform: translateY(-2px);
+    }
 
-            <table>
-                <thead>
-                    <tr>
-                        <th><a href="{{ route('students.index', ['sort' => 'id']) }}">ID</a></th>
-                        <th><a href="{{ route('students.index', ['sort' => 'classe_id']) }}">Classe</a></th>
-                        <th>Matière / Moyenne</th>
-                        <th><a href="{{ route('students.index', ['sort' => 'nom']) }}">Nom</a></th>
-                        <th><a href="{{ route('students.index', ['sort' => 'prenom']) }}">Prénom</a></th>
-                        <th><a href="{{ route('students.index', ['sort' => 'email']) }}">Email</a></th>
-                        <th><a href="{{ route('students.index', ['sort' => 'age']) }}">Age</a></th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($etudiants as $student)
-                    <tr>
-                        <td>{{ $student->id }}</td>
-                        <td>{{ $student->classe->nom }}</td>
-                        <td>
-                            @foreach ($student->matieres as $matiere)
-                                {{ $matiere->nom }} ({{ $matiere->coefficient }}) : {{ $matiere->pivot->note }}<br>
-                            @endforeach
-                            <strong>Moyenne : {{ round($student->moyenne(), 2) }}</strong>
-                        </td>
-                        <td>{{ $student->nom }}</td>
-                        <td>{{ $student->prenom }}</td>
-                        <td>{{ $student->email }}</td>
-                        <td>{{ $student->age }}</td>
-                        <td style="white-space:nowrap;">
-                            <a href="{{ route('students.show', $student->id) }}" class="btn btn-secondary btn-sm">Show</a>
-                            <a href="{{ route('students.edit', $student->id) }}" class="btn btn-primary btn-sm">Edit</a>
-                            <form action="{{ route('students.destroy', $student->id) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this student?')">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    .btn-gray {
+        background: #64748b;
+    }
 
-            <div class="search-bar">
-                <form action="{{ route('students.index') }}" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="search" placeholder="Search by name" value="{{ request('search') }}">
-                    <select name="class_id">
-                        <option value="">Tous les classes</option>
-                        @foreach ($classes as $classe)
-                            <option value="{{ $classe->id }}" {{ request('class_id') == $classe->id ? 'selected' : '' }}>
-                                {{ $classe->nom }} ({{ $classe->students_count }} étudiant(s))
-                            </option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="btn btn-primary">Search</button>
-                </form>
-            </div>
+    .btn-gray:hover {
+        background: #475569;
+    }
 
-            {{-- Pagination --}}
-            @if($etudiants->hasPages())
-                <div style="margin-top:1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <span style="font-size:0.85em; color:#888;">
-                        Affichage {{ $etudiants->firstItem() }}–{{ $etudiants->lastItem() }} sur {{ $etudiants->total() }} étudiant(s)
-                    </span>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        {{-- Previous --}}
-                        @if($etudiants->onFirstPage())
-                            <span style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#aaa; font-size:0.87em;">← Précédent</span>
-                        @else
-                            <a href="{{ $etudiants->previousPageUrl() }}" style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; text-decoration:none;">← Précédent</a>
-                        @endif
+    .btn-red {
+        background: #dc2626;
+    }
 
-                        {{-- Page numbers --}}
-                        @foreach($etudiants->getUrlRange(1, $etudiants->lastPage()) as $page => $url)
-                            @if($page == $etudiants->currentPage())
-                                <span style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; font-weight:700;">{{ $page }}</span>
-                            @else
-                                <a href="{{ $url }}" style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#555; font-size:0.87em; text-decoration:none;">{{ $page }}</a>
-                            @endif
-                        @endforeach
+    .btn-red:hover {
+        background: #991b1b;
+    }
 
-                        {{-- Next --}}
-                        @if($etudiants->hasMorePages())
-                            <a href="{{ $etudiants->nextPageUrl() }}" style="padding:5px 12px; border-radius:5px; background:#4f7dde; color:white; font-size:0.87em; text-decoration:none;">Suivant →</a>
-                        @else
-                            <span style="padding:5px 12px; border-radius:5px; background:#f3f4f6; color:#aaa; font-size:0.87em;">Suivant →</span>
-                        @endif
-                    </div>
-                </div>
-            @endif
+    .msg {
+        background: #e0f2fe;
+        border-left: 4px solid #2563eb;
+        padding: 10px 14px;
+        border-radius: 6px;
+        margin-bottom: 14px;
+        font-size: 0.9em;
+    }
 
-        </div>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+
+    th {
+        background: #2563eb;
+        color: white;
+        padding: 10px;
+        text-align: left;
+        font-size: 0.85em;
+    }
+
+    th a {
+        color: white;
+        text-decoration: none;
+    }
+
+    td {
+        padding: 9px 10px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.88em;
+    }
+
+    tr:hover {
+        background: #f1f5ff;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    input[type=text],
+    select {
+        padding: 6px 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 0.85em;
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .pager {
+        margin-top: 15px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 0.85em;
+    }
+
+    .pager a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .pager .cur {
+        font-weight: bold;
+        color: #1e40af;
+    }
+</style>
+
+    @if($message = Session::get('success'))
+        <div class="msg">{{ $message }}</div>
+    @endif
+
+    <div class="bar">
+        <a href="{{ route('students.create') }}" class="btn">+ Ajouter</a>
+        <a href="{{ route('students.showDeleted') }}" class="btn btn-gray">Archivés</a>
+        <a href="{{ route('students.admis') }}" class="btn btn-gray">Admis</a>
     </div>
+
+    <form style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;" action="{{ route('students.index') }}" method="GET">
+        <input type="text" name="search" placeholder="Rechercher..." value="{{ request('search') }}">
+        <select name="class_id">
+            <option value="">Toutes les classes</option>
+            @foreach($classes as $c)
+                <option value="{{ $c->id }}" {{ request('class_id') == $c->id ? 'selected' : '' }}>{{ $c->nom }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="btn">Filtrer</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th><a href="{{ route('students.index', ['sort'=>'id']) }}">#</a></th>
+                <th><a href="{{ route('students.index', ['sort'=>'classe_id']) }}">Classe</a></th>
+                <th><a href="{{ route('students.index', ['sort'=>'nom']) }}">Nom</a></th>
+                <th><a href="{{ route('students.index', ['sort'=>'prenom']) }}">Prénom</a></th>
+                <th><a href="{{ route('students.index', ['sort'=>'email']) }}">Email</a></th>
+                <th><a href="{{ route('students.index', ['sort'=>'age']) }}">Âge</a></th>
+                <th>Moyenne</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($etudiants as $s)
+            <tr>
+                <td>{{ $s->id }}</td>
+                <td>{{ $s->classe->nom }}</td>
+                <td>{{ $s->nom }}</td>
+                <td>{{ $s->prenom }}</td>
+                <td>{{ $s->email }}</td>
+                <td>{{ $s->age }}</td>
+                <td>{{ round($s->moyenne(), 2) }}</td>
+                <td style="white-space:nowrap;">
+                    <a href="{{ route('students.show', $s->id) }}" class="btn btn-gray">Voir</a>
+                    <a href="{{ route('students.edit', $s->id) }}" class="btn">Éditer</a>
+                    <form action="{{ route('students.destroy', $s->id) }}" method="POST" style="display:inline;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-red" onclick="return confirm('Supprimer ?')">Suppr.</button>
+                    </form>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    @if($etudiants->hasPages())
+        <div class="pager">
+            Affichage {{ $etudiants->firstItem() }}–{{ $etudiants->lastItem() }} sur {{ $etudiants->total() }} &nbsp;|&nbsp;
+            @if(!$etudiants->onFirstPage()) <a href="{{ $etudiants->previousPageUrl() }}">← Préc.</a> @endif
+            @foreach($etudiants->getUrlRange(1,$etudiants->lastPage()) as $page => $url)
+                @if($page == $etudiants->currentPage()) <span class="cur">{{ $page }}</span>
+                @else <a href="{{ $url }}">{{ $page }}</a> @endif
+            @endforeach
+            @if($etudiants->hasMorePages()) <a href="{{ $etudiants->nextPageUrl() }}">Suiv. →</a> @endif
+        </div>
+    @endif
 </x-app-layout>

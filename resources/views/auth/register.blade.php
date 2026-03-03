@@ -1,52 +1,36 @@
+
 <x-guest-layout>
+    <style>
+        label { display: block; font-size: 0.85em; margin-bottom: 3px; }
+        input { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 12px; box-sizing: border-box; font-size: 0.9em; }
+        .submit { background: #2c6e49; color: white; border: none; padding: 7px 18px; border-radius: 3px; cursor: pointer; font-size: 0.9em; }
+        .submit:hover { background: #1f5235; }
+        .err { color: red; font-size: 0.8em; margin-top: -10px; margin-bottom: 8px; }
+        .bottom { text-align: right; }
+        a { color: #2c6e49; font-size: 0.82em; }
+    </style>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
+        <label for="name">Nom complet</label>
+        <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus>
+        @error('name')<div class="err">{{ $message }}</div>@enderror
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email') }}" required>
+        @error('email')<div class="err">{{ $message }}</div>@enderror
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" name="password" required>
+        @error('password')<div class="err">{{ $message }}</div>@enderror
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <label for="password_confirmation">Confirmer le mot de passe</label>
+        <input id="password_confirmation" type="password" name="password_confirmation" required>
+        @error('password_confirmation')<div class="err">{{ $message }}</div>@enderror
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+        <div class="bottom">
+            <a href="{{ route('login') }}">Déjà inscrit ?</a> &nbsp;
+            <button type="submit" class="submit">Créer le compte</button>
         </div>
     </form>
 </x-guest-layout>

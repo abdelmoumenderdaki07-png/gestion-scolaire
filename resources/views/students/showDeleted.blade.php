@@ -1,62 +1,42 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Deleted Students') }}
-        </h2>
-    </x-slot>
+    <x-slot name="header">Étudiants archivés</x-slot>
 
     <style>
-        .content-wrap { padding: 2rem; max-width: 1100px; margin: 0 auto; }
-        .success-msg { background: #d4edda; color: #155724; padding: 10px 16px; border-radius: 5px; margin-bottom: 1rem; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-        th { background: #f3f4f6; padding: 10px 12px; text-align: left; font-size: 0.85em; color: #555; }
-        td { padding: 10px 12px; border-top: 1px solid #f0f0f0; font-size: 0.9em; }
-        tr:hover td { background: #fafafa; }
-        .btn { padding: 4px 11px; border-radius: 5px; text-decoration: none; font-size: 0.85em; border: none; cursor: pointer; }
-        .btn-success { background: #28a745; color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
+        .msg { background: #e8f5e9; border: 1px solid #a5d6a7; padding: 8px 12px; border-radius: 3px; margin-bottom: 12px; font-size: 0.87em; }
+        table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #ddd; }
+        th { background: #f5f5f5; padding: 8px 10px; text-align: left; font-size: 0.83em; border-bottom: 1px solid #ddd; }
+        td { padding: 7px 10px; border-bottom: 1px solid #eee; font-size: 0.86em; }
+        tr:last-child td { border-bottom: none; }
+        .btn { padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.83em; text-decoration: none; }
+        .btn-green { background: #2c6e49; color: white; }
+        .btn-gray { background: #666; color: white; }
+        .top { margin-bottom: 10px; }
     </style>
 
-    <div class="py-8">
-        <div class="content-wrap">
+    @if($message = Session::get('success'))
+        <div class="msg">{{ $message }}</div>
+    @endif
 
-            @if ($message = Session::get('success'))
-                <div class="success-msg">{{ $message }}</div>
-            @endif
-
-            <div style="margin-bottom:1rem;">
-                <a href="{{ route('students.index') }}" class="btn btn-secondary">← Back to Students</a>
-            </div>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Classe</th>
-                        <th>Nom</th>
-                        <th>Prénom</th>
-                        <th>Email</th>
-                        <th>Age</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($etudiants as $student)
-                    <tr>
-                        <td>{{ $student->id }}</td>
-                        <td>{{ $student->classe->nom }}</td>
-                        <td>{{ $student->nom }}</td>
-                        <td>{{ $student->prenom }}</td>
-                        <td>{{ $student->email }}</td>
-                        <td>{{ $student->age }}</td>
-                        <td>
-                            <a href="{{ route('students.restore', $student->id) }}" class="btn btn-success">Restore</a>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-        </div>
+    <div class="top">
+        <a href="{{ route('students.index') }}" class="btn btn-gray">← Retour</a>
     </div>
+
+    <table>
+        <thead>
+            <tr><th>#</th><th>Classe</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Âge</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            @foreach($etudiants as $s)
+            <tr>
+                <td>{{ $s->id }}</td>
+                <td>{{ $s->classe->nom }}</td>
+                <td>{{ $s->nom }}</td>
+                <td>{{ $s->prenom }}</td>
+                <td>{{ $s->email }}</td>
+                <td>{{ $s->age }}</td>
+                <td><a href="{{ route('students.restore', $s->id) }}" class="btn btn-green">Restaurer</a></td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
 </x-app-layout>
